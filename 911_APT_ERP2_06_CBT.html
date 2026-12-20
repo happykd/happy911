@@ -81,14 +81,14 @@ function journal(i){return `<label class=skip><input type=checkbox ${none[i]?'ch
 function explain(i,idx,opts){
  let k=model[idx]
  let answer=i>=30&&!k[0].length?'정답 · 분개 없음':i<30?'내 답 '+(a[i]===null?'미응답':i<10?opts[a[i]]:a[i]+1+'번')+'　·　정답 '+(i<10?opts[k]:round===2&&idx===24?'① 또는 ④':round===4&&idx===19?'① 또는 ③':k+1+'번'):'정답 분개<div class=sides>'+k.map((r,j)=>table([sideName[j],'금액 (원)'],r.map(([n,v])=>[n,money(v)]))).join('')+'</div>'
- return `<div class=why><b>${answer}</b><p>${data[idx].at(-1)}</p><small>교재 제6회 · 원문 ${idx+1}번</small></div>`
+ return `<div class=why><b>${answer}</b><p>${data[idx].at(-1)}</p></div>`
 }
 function draw(){
  $('nav').innerHTML=order.map((_,i)=>`<button id=n${i} onclick="$('q${i}').scrollIntoView()">${i+1}</button>`).join('')
  $('paper').innerHTML=order.map((idx,i)=>{
  let r=data[idx],opts=i<10?['O','X']:r.slice(1,-1),[q,v]=r[0].split('~'),pts=i<30?2:4
  let heading=({0:'01　OX · 20점',10:'02　객관식 · 40점',30:'03　분개 · 40점'})[i]
- return (heading?'<h3>'+heading+'</h3>':'')+(i===30?'<p class=muted>관리소ERP운영사 2급 계정과목을 직접 입력하세요. 양쪽 계정과 금액이 모두 맞으면 4점입니다. ＋로 행을 추가하고 −로 삭제합니다.</p>':'')+`<section id=q${i}><div class=flex><span class=num>${names[group(i)]}　${i+1} / 40${round<6?"　·　교재 "+(idx+1)+"번":""}</span><b class="tag ${done?right(i)?'ok':'bad':''}">${done?right(i)?'정답 · '+pts+'점':state(i)?'오답 · 0점':'미응답 · 0점':pts+'점'}</b></div><h2>${q}</h2>${v?'<div class=box>'+v+'</div>':''}${extra(i)}`+
+ return (heading?'<h3>'+heading+'</h3>':'')+(i===30?'<p class=muted>관리소ERP운영사 2급 계정과목을 직접 입력하세요. 양쪽 계정과 금액이 모두 맞으면 4점입니다. ＋로 행을 추가하고 −로 삭제합니다.</p>':'')+`<section id=q${i}><div class=flex><span class=num>${names[group(i)]}　${i+1} / 40</span><b class="tag ${done?right(i)?'ok':'bad':''}">${done?right(i)?'정답 · '+pts+'점':state(i)?'오답 · 0점':'미응답 · 0점':pts+'점'}</b></div><h2>${q}</h2>${v?'<div class=box>'+v+'</div>':''}${extra(i)}`+
  (i>=30?journal(i):'<div class="'+(i<10?'ox':round===6?'':'choices')+'">'+opts.map((x,j)=>`<button class="opt ${done?valid(idx,j)?'ok':j===a[i]?'bad':'':''}" aria-pressed="${j===a[i]}" onclick="pick(${i},${j})" ${done?'disabled':''}>${i<10?'':'<b>'+(j+1)+'</b>'}${x}</button>`).join('')+'</div>')+(done?explain(i,idx,opts):'')+'</section>'
  }).join('')
  for(let i=30;i<40;i++){rows(i,0);rows(i,1);balance(i)}

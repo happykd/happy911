@@ -78,7 +78,7 @@ function journal(i){return '<div class=sides>'+sideName.map((s,j)=>`<div class=s
 function explain(i,idx,opts){
  let k=model[idx]
  let answer=i<30?'내 답 '+(a[i]===null?'미응답':i<10?opts[a[i]]:a[i]+1+'번')+'　·　정답 '+(i<10?opts[k]:k+1+'번'):'정답 분개<div class=sides>'+k.map((r,j)=>table([sideName[j],'금액 (원)'],r.map(([n,v])=>[n,money(v)]))).join('')+'</div>'
- return `<div class=why><b>${answer}</b><p>${data[idx].at(-1)}</p><small>교재 제1회 · 원문 ${idx+1}번</small></div>`
+ return `<div class=why><b>${answer}</b><p>${data[idx].at(-1)}</p></div>`
 }
 function draw(){
  $('nav').innerHTML=order.map((_,i)=>`<button id=n${i} onclick="$('q${i}').scrollIntoView()">${i+1}</button>`).join('')
