@@ -1,0 +1,139 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>911자격증 문제은행</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#142c49;font:16px/1.5 'Malgun Gothic',sans-serif;word-break:keep-all}main{max-width:1120px;margin:auto;padding:22px}
+header{background:#112e50;color:white;border-radius:20px;padding:24px 28px;position:relative;overflow:hidden}header:before,header:after{content:'';width:280px;height:280px;border:32px solid #1a4365;border-radius:50%;position:absolute;right:-50px;top:-120px;pointer-events:none}header:after{width:170px;height:170px;right:5px;top:-65px;border-color:#19666e}header>*{position:relative;z-index:1}header b{color:#80e3d0;font-size:14px}h1{font-size:clamp(24px,4vw,34px);margin:6px 0;letter-spacing:-1px}p{margin:5px 0}header p{font-size:14px;color:#dae8f5}
+button,input,select{font:inherit;color:inherit;border-radius:10px;border:1px solid #ced9e5;padding:10px 14px;background:white;min-width:0;max-width:100%}button{font-weight:bold;cursor:pointer}button:hover,button:focus-visible{border-color:#039683;color:#036c5e;background:#eafbf7}button:disabled{opacity:.4;cursor:default}
+#cats,#list section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:10px}#cats{margin:16px 0}#cats button{text-align:left;font-size:18px;padding:16px}#cats b{display:block;font-size:13px;color:#647994;margin-bottom:6px}#cats .chosen,.primary{background:#007968;color:white;border-color:#007968}#cats .chosen b{color:#aff5e5}
+.row,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}h2{margin:8px auto 8px 0;font-size:22px}h3{font-size:16px;margin:20px 0 9px}#list section button{display:flex;justify-content:space-between;text-align:left;gap:8px;align-items:center;padding:15px}i{font-style:normal;color:#027968}small,footer{color:#516780;font-size:14px}footer{margin-top:24px}#admin,#demo,.empty{background:white;border:1px solid #dce6ee;padding:16px;border-radius:14px;margin:12px 0}.empty{text-align:center;padding:36px 12px}#admin .row{margin:10px 0}#admin input{flex:1}#admin .item{border-top:1px solid #eee;padding-top:10px}#admin .item b{margin-right:auto}#admin button{font-size:14px;padding:8px 10px}#notice{color:#9c4015;background:#fff3de;padding:10px;border-radius:8px}#notice:empty{display:none}
+dialog{border:0;padding:0;border-radius:14px;width:98vw;height:98vh;max-width:none;max-height:none;color:inherit;overflow:hidden}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#03192dc9}body:has(dialog[open]){overflow:hidden}nav{background:#123458;color:white;padding:9px 12px}nav b{flex:1}nav button{font-size:14px;background:#23496f;border-color:#58708a;padding:7px 10px}iframe{width:100%;border:none;flex:1;min-height:0}[hidden],#edu911Fullscreen,body>div[style*="2147483646"]{display:none!important}
+@media(max-width:750px){main{padding:10px}header{padding:18px}#cats{grid-template-columns:1fr 1fr}#cats button{padding:10px;font-size:16px}#search{width:100%}nav{font-size:14px}nav button{padding:6px}}
+</style></head><body>
+<main><header><b>911직업능력교육원　 /　 CBT</b><h1>911자격증 문제은행</h1><p>분야를 선택하고 원하는 문제를 풀어보세요.</p></header>
+<div id="demo" hidden>미리보기 · 이 창에서만 변경됩니다. <button id="toggle">관리자 체험</button></div>
+<p id="notice" role="status"></p>
+<div id="cats"></div><div id="admin" hidden></div>
+<div class="row"><h2 id="heading"></h2><input type="search" id="search" placeholder="전체 분야에서 문제 검색" aria-label="전체 문제 검색"></div>
+<div id="list"></div><footer>문제 창을 닫았다가 다시 열어도 답안은 유지됩니다. 새로고침하면 초기화됩니다. 제한시간은 계속 흐를 수 있습니다.</footer></main>
+<dialog id="exam" aria-labelledby="title"><nav><b id="title"></b><button id="full">⛶ 전체화면</button><button id="close">✕ 닫기</button></nav></dialog>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),api='/.netlify/functions/bank911',demo=location.protocol==='file:',admin=$('admin'),box=$('exam');
+const files=["AA.html","BB.html","CC.html","DD.html","EE.html","apart.html","FF.html","911_apt_erp2_01_cbt.html","911_apt_erp2_02_cbt.html","911_apt_erp2_03_cbt.html","911_apt_erp2_04_cbt.html","911_apt_erp2_05_cbt.html","911_apt_erp2_06_cbt.html","911_accounting_cbt.html","911_erp_units_cbt.html"];
+const names=['자산','부채','자본','수익','비용','모둠','이론 주관식',...Array.from({length:6},(_,i)=>'제'+(i+1)+'회 모의고사'),'관리소회계','그 외 단원별'];
+let data=['회계/세무','컴퓨터','공동주택(아파트)','ERP'].map(name=>({name,items:[]}));
+data[2].items=files.map((src,i)=>({src,title:names[i],group:i<7?'공동주택 계정과목':i<13?'관리소 ERP 모의고사':'관리소 ERP 단원별 문제'}));
+let idx=2,key='',version='',busy=false,ready=demo,frames=new Map(),local=new Map();
+function node(tag,text='',cls=''){let n=document.createElement(tag);n.textContent=text;n.className=cls;return n}
+function btn(text,fn,cls=''){let b=node('button',text,cls);b.onclick=fn;return b}
+function row(parent,...children){let r=node('div','','row');r.append(...children);parent.append(r);return r}
+function note(t){$('notice').textContent=t}
+async function call(suffix='',body,pass=key){
+ let res=await fetch(api+suffix,body===undefined?{cache:'no-store'}:{method:'POST',headers:{'x-bank-key':pass},body});
+ let result=await res.json().catch(()=>({error:'관리 기능 배포를 확인하세요.'}));
+ if(!res.ok||result.error)throw Error(result.error||'서버 응답을 확인하세요.');
+ return result
+}
+async function save(change,select=idx){
+ if(busy||!ready)return;busy=true;admin.inert=true;$('cats').inert=true;
+ try{let d=structuredClone(data);await change(d);
+ if(!demo){let r=await call('',JSON.stringify({data:d,version}));version=r.version}
+ data=d;idx=select;$('search').value='';render();note(demo?'미리보기에서 변경했습니다.':'저장 완료 · 교육생은 새로고침하면 확인할 수 있습니다.')
+ }catch(e){note(e.message)}finally{busy=false;admin.inert=false;$('cats').inert=false}
+}
+function render(){
+ $('cats').replaceChildren(...data.map((c,j)=>{
+ let b=btn(c.name,()=>{idx=j;$('search').value='';render()},idx===j?'chosen':'');
+ b.prepend(node('b',String(j+1).padStart(2,'0')+'　·　'+c.items.length+'개'));b.setAttribute('aria-pressed',j===idx);return b
+ }));
+ list();if(key)manage()
+}
+function list(){
+ let q=$('search').value.trim().toLowerCase(),root=$('list');root.replaceChildren();$('heading').textContent=q?'검색 결과':data[idx].name;
+ data.forEach((c,j)=>{
+ if(!q&&j!==idx)return;
+ let groups=new Map();
+ for(let item of c.items){
+ if(q&&!(c.name+' '+item.group+' '+item.title).toLowerCase().includes(q))continue;
+ if(!groups.has(item.group))groups.set(item.group,node('section'));
+ let b=btn(item.title,()=>openQuiz(item));b.append(node('i',frames.has(item.src)?'이어풀기':'↗'));groups.get(item.group).append(b)
+ }
+ groups.forEach((v,k)=>root.append(node('h3',(q?c.name+' / ':'')+k),v))
+ });
+ if(!root.children.length)root.append(node('div',q?'검색 결과가 없습니다.':'아직 등록된 문제가 없습니다.','',''));
+ if(!root.querySelector('section'))root.firstChild.className='empty'
+}
+function manage(){
+ let c=data[idx];admin.hidden=false;admin.replaceChildren();row(admin,node('h2','대분류 관리'),btn('관리 종료',()=>{key='';admin.hidden=true;admin.replaceChildren();note('')}));
+ function input(t,v=''){let n=node('input');n.placeholder=t;n.setAttribute('aria-label',t);n.value=v;n.maxLength=100;return n}
+ let name=input('새 대분류 이름');
+ function category(add){
+ let v=add?name.value.trim():prompt('대분류 이름 변경',c.name)?.trim();
+ if(!v||v.length>100||data.some(x=>x.name===v))return note('중복되지 않는 이름을 입력하세요.');
+ save(d=>{if(add)d.push({name:v,items:[]});else d[idx].name=v},add?data.length:idx)
+ }
+ row(admin,name,btn('＋ 대분류 추가',()=>category(true),'primary'));
+ const move=n=>save(d=>{d.splice(idx+n,0,...d.splice(idx,1))},idx+n);
+ let l=btn('← 앞쪽',()=>move(-1)),r=btn('뒤쪽 →',()=>move(1)),del=btn('빈 분류 삭제',()=>{if(confirm(c.name+' 분류를 삭제할까요?'))save(d=>d.splice(idx,1),0)});
+ l.disabled=!idx;r.disabled=idx===data.length-1;del.disabled=!!c.items.length||data.length===1;
+ row(admin,node('b',c.name),btn('이름 변경',()=>category(false)),l,r,del);
+ admin.append(node('h3',c.name+' · 문제 등록'),node('small','기존 Netlify 파일명 또는 직접 만든 단일 HTML 파일(4 MB 이하)을 사용하세요.'));
+ let g=input('소분류 예: 전산회계 1급'),t=input('문제 제목'),src=input('기존 파일명 예: AA.html'),file=input('HTML 파일 선택');
+ file.type='file';file.accept='.html,.htm';row(admin,g,t);row(admin,src,file);
+ row(admin,btn('＋ 문제 등록',()=>{
+ let group=g.value.trim(),title=t.value.trim(),f=file.files[0],path=src.value.trim();
+ if(!group||!title||!!f===!!path)return note('소분류와 제목을 입력하고 파일명 또는 파일 선택 중 하나만 사용하세요.');
+ if(f&&f.size>4000000||!f&&!/^[\p{L}\p{N}_ ()-]+\.html$/u.test(path)||path.toLowerCase()==='911bank.html')return note('파일 크기와 .html 이름을 확인하세요.');
+ save(async d=>{
+ if(f){let html=await f.text();if(demo){path='quiz-'+crypto.randomUUID();local.set(path,html)}else path=(await call('?upload',html)).key}
+ d[idx].items.push({group,title,src:path})
+ })
+ },'primary'));
+ c.items.forEach((x,j)=>{
+ row(admin,node('b',x.group+' / '+x.title),btn('수정',()=>{
+ let title=prompt('문제 제목',x.title)?.trim();if(!title)return;
+ let group=prompt('소분류',x.group)?.trim();if(group)save(d=>Object.assign(d[idx].items[j],{title,group}))
+ }),btn('목록에서 제거',()=>{if(confirm('원본은 보관하고 목록에서 제거할까요?'))save(d=>d[idx].items.splice(j,1))})).classList.add('item')
+ })
+}
+async function openQuiz(item){
+ const path=item.src;
+ let f=frames.get(path);
+ if(!f){
+ f=node('iframe');f.title=item.title;f.allow='fullscreen';
+ f.onload=()=>{try{let d=f.contentDocument;if(!d)return;d.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.fullscreenElement&&box.open)leave()});
+ const style=node('style','#edu911Fullscreen{display:none!important}');d.head.append(style)}catch{}};
+ if(path.startsWith('quiz-')){
+ try{let html=local.get(path)??(await call('?quiz='+encodeURIComponent(path))).html;
+ f.setAttribute('sandbox','allow-scripts allow-forms allow-modals allow-downloads');f.srcdoc=html}
+ catch{note('문제를 불러오지 못했습니다. 파일 등록 상태를 확인하세요.');return}
+ }else f.src=(demo?'https://happy911.netlify.app/':'./')+encodeURIComponent(path);
+ frames.set(path,f);box.append(f)
+ }
+ frames.forEach(v=>v.hidden=v!==f);
+ $('title').textContent=item.title;if(!box.open)box.showModal()
+}
+function leave(){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});box.close();list()}
+$('close').onclick=leave;box.oncancel=e=>{e.preventDefault();leave()};
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{alert('전체화면 전환이 제한되어 있습니다. PC에서는 F11을 이용하세요.')}};
+document.onfullscreenchange=()=>$('full').textContent=document.fullscreenElement?'전체화면 종료':'⛶ 전체화면';
+$('search').oninput=list;
+function login(){
+ admin.hidden=false;
+ let p=node('input');p.type='password';p.placeholder='관리자 키';p.autocomplete='current-password';
+ let b=btn('관리자 로그인',async()=>{
+ try{let v=p.value;await call('?login','',v);key=v;p.value='';manage();note('')}catch(e){note(e.message)}
+ },'primary');
+ p.onkeydown=e=>{if(e.key==='Enter')b.click()};row(admin,p,b)
+}
+async function init(){
+ if(demo){$('demo').hidden=false;$('toggle').onclick=()=>{key='demo';manage()}}
+ else try{
+ let r=await call();if(r.data){data=r.data;idx=Math.max(0,data.findIndex(x=>x.name==='공동주택(아파트)'))}
+ version=r.version;ready=true;if(location.hash==='#admin'&&window.top===window.self)login()
+ }catch{note('저장소 연결 전입니다. 기본 15개 문제만 표시합니다.')}
+ render()
+}
+init()
+})();
+</script></body></html>
