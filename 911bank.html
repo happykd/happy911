@@ -19,11 +19,11 @@ dialog{border:0;padding:0;border-radius:14px;width:98vw;height:98vh;max-width:no
 <script>
 (()=>{
 const $=id=>document.getElementById(id),api='/.netlify/functions/bank911',demo=location.protocol==='file:',admin=$('admin'),box=$('exam');
-const files=["AA.html","BB.html","CC.html","DD.html","EE.html","apart.html","FF.html","911_apt_erp2_01_cbt.html","911_apt_erp2_02_cbt.html","911_apt_erp2_03_cbt.html","911_apt_erp2_04_cbt.html","911_apt_erp2_05_cbt.html","911_apt_erp2_06_cbt.html","911_accounting_cbt.html","911_erp_units_cbt.html"];
+const files=["AA.html","BB.html","CC.html","DD.html","EE.html","apart.html","FF.html","911_APT_ERP2_01_CBT.html","911_APT_ERP2_02_CBT.html","911_APT_ERP2_03_CBT.html","911_APT_ERP2_04_CBT.html","911_APT_ERP2_05_CBT.html","911_APT_ERP2_06_CBT.html","911_Accounting_CBT.html","911_ERP_Units_CBT.html"];
 const names=['자산','부채','자본','수익','비용','모둠','이론 주관식',...Array.from({length:6},(_,i)=>'제'+(i+1)+'회 모의고사'),'관리소회계','그 외 단원별'];
 let data=['회계/세무','컴퓨터','공동주택(아파트)','ERP'].map(name=>({name,items:[]}));
 data[2].items=files.map((src,i)=>({src,title:names[i],group:i<7?'공동주택 계정과목':i<13?'관리소 ERP 모의고사':'관리소 ERP 단원별 문제'}));
-let idx=2,key='',version='',busy=false,ready=demo,frames=new Map(),local=new Map();
+let idx=0,key='',version='',busy=false,ready=demo,frames=new Map(),local=new Map();
 function node(tag,text='',cls=''){let n=document.createElement(tag);n.textContent=text;n.className=cls;return n}
 function btn(text,fn,cls=''){let b=node('button',text,cls);b.onclick=fn;return b}
 function row(parent,...children){let r=node('div','','row');r.append(...children);parent.append(r);return r}
@@ -129,7 +129,7 @@ function login(){
 async function init(){
  if(demo){$('demo').hidden=false;$('toggle').onclick=()=>{key='demo';manage()}}
  else try{
- let r=await call();if(r.data){data=r.data;idx=Math.max(0,data.findIndex(x=>x.name==='공동주택(아파트)'))}
+ let r=await call();if(r.data){data=r.data;idx=Math.max(0,data.findIndex(x=>x.name==='회계/세무'))}
  version=r.version;ready=true;if(location.hash==='#admin'&&window.top===window.self)login()
  }catch{note('저장소 연결 전입니다. 기본 15개 문제만 표시합니다.')}
  render()
