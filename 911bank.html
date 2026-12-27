@@ -92,7 +92,13 @@ function infer(filename){
 }
 let activeId='',pass='',target=-1,setting=false;
 const gate=$('gate'),trial=new Map();
-function setup(c){migrate(c);if(!c.id)c.id=crypto.randomUUID()}
+function newId(){
+ const bytes=crypto.getRandomValues(new Uint8Array(16));
+ bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
+ const hex=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+ return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-')
+}
+function setup(c){migrate(c);if(!c.id)c.id=newId()}
 function hidden(c){return !key&&activeId!==c.id}
 function clearAccess(){
  pass='';activeId='';
@@ -206,7 +212,7 @@ function editLevel(n,op){
  v=prompt(kind+' 이름',op==='rename'?label(old):'')?.trim();if(!v)return;
  if(v.length>100||a.some(t=>compact(label(t))===compact(v)))return note('100자 이내의 중복되지 않는 이름을 사용하세요.')
  }
- if(n===0&&op==='add')return ask(idx,true,{name:v,id:crypto.randomUUID(),items:[],tree:[]});
+ if(n===0&&op==='add')return ask(idx,true,{name:v,id:newId(),items:[],tree:[]});
  if(op==='delete'){
  const taken=n===0?(old.tree.length||old.items.length||a.length===1):n===1?(old.subs.length||cat().items.some(x=>x.mid===old.name)):cat().items.some(x=>x.mid===mid().name&&x.sub===old);
  if(taken)return note('하위 분류와 문제를 먼저 이동하거나 제거하세요. 대분류는 한 개 이상 필요합니다.');
@@ -221,8 +227,7 @@ function editLevel(n,op){
  if(n===2&&x.mid===mid().name&&x.sub===old)x.sub=x.group=v
  }
  if(n===2)arr[j]=v;else arr[j].name=v
- }else if(n===0&&op==='add')return ask(idx,true,{name:v,id:crypto.randomUUID(),items:[],tree:[]});
- if(op==='delete'){arr.splice(j,1);pos[n]=Math.max(0,j-1)}
+ }else if(op==='delete'){arr.splice(j,1);pos[n]=Math.max(0,j-1)}
  else{arr.splice(j+op,0,...arr.splice(j,1));pos[n]=j+op}
  if(op==='add'||op==='delete')for(let k=n+1;k<3;k++)pos[k]=0
  },pos)
@@ -320,7 +325,7 @@ async function register(){
  if(!r.src){
  const html=await r.file.text();
  if(!/<(?:html|body|!doctype|div|main)\b/i.test(html))throw Error(r.name+' HTML 형식을 확인하세요.');
- if(demo){r.src='quiz-'+crypto.randomUUID();local.set(r.src,html)}
+ if(demo){r.src='quiz-'+newId();local.set(r.src,html)}
  else r.src=(await call('?upload',html)).key
  }
  d[idx].items.push({mid:mid().name,sub:sub(),group:sub()||mid().name,title:r.title,src:r.src})
@@ -334,7 +339,7 @@ function examples(){
  ['선수금은 부채에 해당한다.','재화나 서비스를 제공할 의무가 남아 있습니다.']
  ];
  for(const m of data[0].tree)for(const s of m.subs)for(let j=0;j<3;j++){
- let src='quiz-'+crypto.randomUUID(),[q,a]=topics[j];
+ let src='quiz-'+newId(),[q,a]=topics[j];
  local.set(src,'<!doctype html><meta charset=utf-8><style>body{font:18px/1.7 sans-serif;background:#f5f8fb;color:#173552;padding:7%}button{font:bold 22px sans-serif;background:#007968;color:white;border:0;border-radius:12px;padding:15px 40px;margin-right:12px}</style><b>'+s+' · 조작 예시 (실제 기출 아님)</b><h2>'+q+'</h2>'+['O','X'].map((v,k)=>'<button onclick="document.querySelector(\'p\').textContent=\''+((j===1)===(k===1)?'정답입니다. ':'다시 확인하세요. ')+a+'\'">'+v+'</button>').join('')+'<p></p>');
  data[0].items.push({title:'제'+(95-j)+'회 예시',src,mid:m.name,sub:s,group:s})
  }
@@ -382,12 +387,12 @@ async function init(){
  let r=await call();if(r.bank!==3)throw Error();if(r.data)data=r.data;
  version=r.version;ready=true
  }catch{note('서버 연결 또는 배포 버전을 확인한 후 새로고침하세요.');$('search').hidden=true;return}
- data.forEach(setup);idx=Math.max(0,data.findIndex(c=>c.name==='회계/세무'));
+ data.forEach((c,i)=>{if(!demo&&!c.id)c.id='legacy-'+i;migrate(c);if(demo)setup(c)});idx=Math.max(0,data.findIndex(c=>c.name==='회계/세무'));
  if(!demo&&!data.some(c=>c.pending!==undefined))clearAccess();
  if(demo){examples();data.forEach(c=>c.pending=true);$('demo').hidden=false;$('toggle').onclick=()=>{key='demo';render()}}
  else if(ready&&location.hash==='#admin'&&window.top===window.self)login();
  render()
 }
-init()
+init().catch(()=>{note('분류 목록을 열지 못했습니다. 새로고침하거나 관리자에게 알려주세요.');$('search').hidden=true})
 })();
 </script></body></html>
